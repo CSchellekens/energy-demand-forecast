@@ -14,12 +14,15 @@ class EntsoeData(DataSource):
         self.path = Path(FOLDER_NAME)
 
     def _download(self, start: str, end: str) -> Any:
-        first = pd.Timestamp(start).to_period("M")
-        last = pd.Timestamp(end).to_period("M")
+        first = pd.Timestamp(start).to_period("M") - 1
+        last = pd.Timestamp(end).to_period("M") + 1
 
         dfs = []
         for file in sorted(self.path.glob("*_ActualTotalLoad_*.csv")):
-            month = pd.Period(file.name[:7].replace("_", "-"), freq="M")
+            try:
+                month = pd.Period(file.name[:7].replace("_", "-"), freq="M")
+            except ValueError as e:
+                raise ValueError(f"{self.name}: geen maand in bestandsnaam {file.name}") from e
             if first <= month <= last:
                 df = pd.read_csv(file, sep="\t")
                 dfs.append(df[df["AreaMapCode"] == "NL"])
