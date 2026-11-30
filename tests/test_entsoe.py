@@ -49,7 +49,7 @@ def test_only_nl_rows(source: EntsoeData, tmp_path: Path) -> None:
     assert list(df["TotalLoad[MW]"]) == [11000, 11500]
 
 
-def same_timezones(source: EntsoeData, tmp_path: Path) -> None:
+def test_same_timezones(source: EntsoeData, tmp_path: Path) -> None:
     write_month(
         tmp_path,
         "2024_01",
