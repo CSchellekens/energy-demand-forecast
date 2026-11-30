@@ -7,6 +7,10 @@ from typing import Any
 import pandas as pd
 
 
+class DataValidationError(ValueError):
+    """Data validatie fout. Data voldoet niet aan de specificaties"""
+
+
 def validate(df: pd.DataFrame, name: str) -> pd.DataFrame:
     """Valideren van dataframes op het einde van de fetch-methode vd datasource ABC."""
     if not isinstance(df.index, pd.DatetimeIndex):

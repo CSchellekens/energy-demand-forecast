@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from energy_demand_forecasting.sources.entsoe import EntsoeData
+from energy_demand_forecasting.sources.entsoe import DataValidationError, EntsoeData
 
 
 def write_month(folder: Path, month: str, rows: list[dict]) -> Path:
@@ -79,3 +79,30 @@ def test_right_month(source: EntsoeData, tmp_path: Path) -> None:
     df = source.fetch("2024-01-01", "2024-02-01")
 
     assert list(df["TotalLoad[MW]"]) == [2222]
+
+
+def test_only_non_dutch(source: EntsoeData, tmp_path: Path) -> None:
+    write_month(
+        tmp_path,
+        "2024_01",
+        [
+            row("2024-01-15 12:00:00", 2222, "BE"),
+            row("2024-01-15 12:15:00", 3333, "BE"),
+        ],
+    )
+
+    with pytest.raises(ValueError, match="geen data"):
+        source.fetch("2024-01-01", "2024-02-01")
+
+
+def test_missing_column(source: EntsoeData, tmp_path: Path) -> None:
+    write_month(
+        tmp_path,
+        "2024-01",
+        [
+            {"DateTime(UTC)": "2024-01-01 00:00:00", "AreaMapCode": "NL"},
+        ],
+    )
+
+    with pytest.raises(DataValidationError, match="TotalLoad"):
+        source.fetch("2024-01-01", "2024-02-01")
