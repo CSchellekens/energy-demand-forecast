@@ -9,9 +9,9 @@ FOLDER_NAME = Path("data/raw/entsoe")
 
 
 class EntsoeData(DataSource):
-    def __init__(self) -> None:
+    def __init__(self, path: Path = FOLDER_NAME) -> None:
         self.name = "ActualTotalLoad"
-        self.path = Path(FOLDER_NAME)
+        self.path = path
 
     def _download(self, start: str, end: str) -> Any:
         first = pd.Timestamp(start).to_period("M") - 1
