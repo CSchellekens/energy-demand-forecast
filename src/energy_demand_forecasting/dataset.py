@@ -66,3 +66,10 @@ def add_holidays(df: pd.DataFrame) -> pd.DataFrame:
     holiday_dates = pd.DatetimeIndex(list(nl_holidays.keys()))
     df["is_holiday"] = local.normalize().tz_localize(None).isin(holiday_dates)
     return df
+
+
+def add_lagged_features(df: pd.DataFrame, lags: list[int]) -> pd.DataFrame:
+    out = df.copy()
+    for lag in lags:
+        out[f"load_lag_{lag}"] = out["load_mw"].shift(lag)
+    return out
