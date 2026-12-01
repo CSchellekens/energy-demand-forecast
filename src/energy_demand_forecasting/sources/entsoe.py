@@ -47,7 +47,7 @@ class EntsoeData(DataSource):
         df = pd.DataFrame(
             {
                 "timestamp": pd.to_datetime(raw["DateTime(UTC)"], utc=True),
-                "TotalLoad[MW]": raw["TotalLoad[MW]"],
+                "load_mw": raw["TotalLoad[MW]"],
             }
         )
         return df.set_index("timestamp")

@@ -46,7 +46,7 @@ def test_only_nl_rows(source: EntsoeData, tmp_path: Path) -> None:
     )
 
     df = source.fetch("2024-01-01", "2024-01-02")
-    assert list(df["TotalLoad[MW]"]) == [11000, 11500]
+    assert list(df["load_mw"]) == [11000, 11500]
 
 
 def test_same_timezones(source: EntsoeData, tmp_path: Path) -> None:
@@ -78,7 +78,7 @@ def test_right_month(source: EntsoeData, tmp_path: Path) -> None:
 
     df = source.fetch("2024-01-01", "2024-02-01")
 
-    assert list(df["TotalLoad[MW]"]) == [2222]
+    assert list(df["load_mw"]) == [2222]
 
 
 def test_only_non_dutch(source: EntsoeData, tmp_path: Path) -> None:
@@ -98,7 +98,7 @@ def test_only_non_dutch(source: EntsoeData, tmp_path: Path) -> None:
 def test_missing_column(source: EntsoeData, tmp_path: Path) -> None:
     write_month(
         tmp_path,
-        "2024-01",
+        "2024_01",
         [
             {"DateTime(UTC)": "2024-01-01 00:00:00", "AreaMapCode": "NL"},
         ],

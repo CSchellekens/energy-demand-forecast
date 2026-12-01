@@ -14,13 +14,13 @@ class DataValidationError(ValueError):
 def validate(df: pd.DataFrame, name: str) -> pd.DataFrame:
     """Valideren van dataframes op het einde van de fetch-methode vd datasource ABC."""
     if not isinstance(df.index, pd.DatetimeIndex):
-        raise TypeError(f"{name}: index moet een DateTimeIndex zijn")
+        raise DataValidationError(f"{name}: index moet een DateTimeIndex zijn")
     if df.index.tz is None or str(df.index.tz) != "UTC":
-        raise ValueError(f"{name}: index moet in UTC zijn")
+        raise DataValidationError(f"{name}: index moet in UTC zijn")
     if not df.index.is_unique:
-        raise ValueError(f"{name}: dubbele tijdsindex")
+        raise DataValidationError(f"{name}: dubbele tijdsindex")
     if df.empty:
-        raise ValueError(f"{name}: geen data in df")
+        raise DataValidationError(f"{name}: geen data in df")
     return df.sort_index()
 
 
