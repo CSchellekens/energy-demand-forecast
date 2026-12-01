@@ -1,3 +1,4 @@
+import holidays
 import pandas as pd
 
 from .sources.cache import CachedSource
@@ -35,8 +36,33 @@ def missing_report(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame.from_dict(rows, orient="index")
 
 
-def fill_short_gaps(df: pd.DataFrame, max_hours: int = 3) -> pd.DataFrame:
+def flag_missing(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
     out = df.copy()
-    out["load_was_filled"] = out["load_mw"].isna()
-    out = out.interpolate(method="time", limit=max_hours, limit_area="inside")
+    for col in cols:
+        out[f"{col}_was_missing"] = out[col].isna()
     return out
+
+
+def fill_short_gaps(df: pd.DataFrame, max_hours: int = 3) -> pd.DataFrame:
+    return df.interpolate(method="time", limit=max_hours, limit_area="inside")
+
+
+def add_calender_features(df: pd.DataFrame) -> pd.DataFrame:
+    assert isinstance(df.index, pd.DatetimeIndex)
+    local = df.index.tz_convert("Europe/Amsterdam")
+    df["month"] = local.month
+    df["hour"] = local.hour
+    df["weekday"] = local.dayofweek
+    return df
+
+
+def add_holidays(df: pd.DataFrame) -> pd.DataFrame:
+    assert isinstance(df.index, pd.DatetimeIndex)
+    local = df.index.tz_convert("Europe/Amsterdam")
+    # Should probably make the holiday range dynamic based on df
+    nl_holidays = holidays.country_holidays(
+        "NL", years=range(local.year.min(), local.year.max() + 1)
+    )
+    holiday_dates = pd.DatetimeIndex(list(nl_holidays.keys()))
+    df["is_holiday"] = local.normalize().tz_localize(None).isin(holiday_dates)
+    return df
