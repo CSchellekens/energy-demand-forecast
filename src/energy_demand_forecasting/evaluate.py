@@ -20,5 +20,5 @@ def evaluate(test: pd.DataFrame, y_pred: np.ndarray) -> dict[str, float]:
     y_pred = y_pred[mask]
     return {
         "mae_mw": mean_absolute_error(y_true, y_pred),
-        "mape_pctl": 100 * mean_absolute_percentage_error(y_true, y_pred),
+        "mape_pct": 100 * mean_absolute_percentage_error(y_true, y_pred),
     }
