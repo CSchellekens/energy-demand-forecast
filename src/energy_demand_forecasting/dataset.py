@@ -76,3 +76,14 @@ def add_lagged_features(df: pd.DataFrame, lags: list[int]) -> pd.DataFrame:
     for lag in lags:
         out[f"load_lag_{lag}"] = out["load_mw"].shift(lag)
     return out
+
+
+def build_dataset(start: str, end: str) -> pd.DataFrame:
+    load, temp = load_raw(start, end)
+    df = to_hourly_grid(load, start, end, min_count=4).join(to_hourly_grid(temp, start, end))
+    df = flag_missing(df, ["load_mw"])
+    df = fill_short_gaps(df)
+    df = add_calender_features(df)
+    df = add_holidays(df)
+    df = add_lagged_features(df, [24, 168])
+    return df.dropna(subset=["load_mw", "load_lag_24", "load_lag_168"])
