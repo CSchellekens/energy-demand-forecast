@@ -6,6 +6,7 @@ import pytest
 
 from energy_demand_forecasting.dataset import (
     add_holidays,
+    add_lagged_features,
     fill_short_gaps,
     flag_missing,
     to_hourly_grid,
@@ -76,3 +77,19 @@ def test_flag_then_fill_short_gaps() -> None:
     )
     pd.testing.assert_series_equal(result["load_mw"], expected_load)
     pd.testing.assert_series_equal(result["load_mw_was_missing"], expected_flag)
+
+
+def test_add_lagged_features() -> None:
+    idx = pd.date_range("2024-01-01", periods=30, freq="h", tz="UTC")
+    df = pd.DataFrame({"load_mw": np.arange(30.0)}, index=idx)
+
+    result = add_lagged_features(df, [24])
+
+    lag = result["load_lag_24"]
+    # first 24 hours: nothing 24 hours earlier
+    assert lag.iloc[:24].isna().all()
+    # from hour 24: value from exactly 24 hours earlier, so 0, 1, 2, ...
+    expected = pd.Series(np.arange(6.0), index=idx[24:], name="load_lag_24")
+    pd.testing.assert_series_equal(lag.iloc[24:], expected, check_freq=False)
+    # the input is not modified
+    assert "load_lag_24" not in df.columns
