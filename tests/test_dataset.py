@@ -41,17 +41,27 @@ def source(tmp_path: Path) -> EntsoeData:
 
 
 def test_to_hourly_grid() -> None:
-    idx = pd.date_range("2024-01-01 00:00", periods=30, freq="h", tz="UTC")
-    df = pd.DataFrame({"load_mw": np.arange(30.0)}, index=idx).drop(idx[5])
+    idx = pd.date_range("2024-01-01 00:00", periods=8, freq="15min", tz="UTC")
+    df = pd.DataFrame({"load_mw": [100, 110, 120, 130, 200, 210, 220, 230.0]}, index=idx).drop(
+        idx[5]
+    )
+
     result = to_hourly_grid(df, "2024-01-01", "2024-01-01 03:00", min_count=4)
-    assert len(result) == 3
+
+    expected = pd.Series(
+        [115.0, np.nan, np.nan],
+        index=pd.date_range("2024-01-01", periods=3, freq="h", tz="UTC"),
+        name="load_mw",
+    )
+    pd.testing.assert_series_equal(result["load_mw"], expected, check_freq=False)
 
 
 def test_add_holidays() -> None:
     idx = pd.date_range("2023-12-24 21:00", periods=4, freq="h", tz="UTC")
     df = pd.DataFrame({"load_mw": [1.0, 2.0, 3.0, 4.0]}, index=idx)
     result = add_holidays(df)
-    assert (result["is_holiday"] == pd.Series(index=idx, data=[False, False, True, True])).all()
+    expected = pd.Series([False, False, True, True], index=idx, name="is_holiday")
+    pd.testing.assert_series_equal(result["is_holiday"], expected)
 
 
 def test_flag_then_fill_short_gaps() -> None:
