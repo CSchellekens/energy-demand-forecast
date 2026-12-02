@@ -7,9 +7,9 @@ The project builds a pipeline turning raw public data into hourly forecasts base
 
 ## Status
 - [x] Data layer: validated and automatic caching of the source ENTSO-E and Open-Meteo.
-- [ ] Dataset: Cleaning the data from generating hourly grid data to filtering outliers to gap handling and adding seasonal features.
-- [ ] Baselines: Seasonal naive forward predictions using previous day/week data.
-- [ ] Gradient-boosted models and comparison.
+- [x] Dataset: Cleaning the data from generating hourly grid data to filtering outliers to gap handling and adding seasonal features.
+- [x] Baselines: Seasonal naive forward predictions using previous day/week data.
+- [x] Gradient-boosted models and comparison.
 - [ ] Results and analysis
 
 ## Data
