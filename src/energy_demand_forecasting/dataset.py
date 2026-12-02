@@ -49,23 +49,26 @@ def fill_short_gaps(df: pd.DataFrame, max_hours: int = 3) -> pd.DataFrame:
 
 def add_calender_features(df: pd.DataFrame) -> pd.DataFrame:
     assert isinstance(df.index, pd.DatetimeIndex)
-    local = df.index.tz_convert("Europe/Amsterdam")
-    df["month"] = local.month
-    df["hour"] = local.hour
-    df["weekday"] = local.dayofweek
-    return df
+    out = df.copy()
+    assert isinstance(out.index, pd.DatetimeIndex)
+    local = out.index.tz_convert("Europe/Amsterdam")
+    out["month"] = local.month
+    out["hour"] = local.hour
+    out["weekday"] = local.dayofweek
+    return out
 
 
 def add_holidays(df: pd.DataFrame) -> pd.DataFrame:
     assert isinstance(df.index, pd.DatetimeIndex)
-    local = df.index.tz_convert("Europe/Amsterdam")
-    # Should probably make the holiday range dynamic based on df
+    out = df.copy()
+    assert isinstance(out.index, pd.DatetimeIndex)
+    local = out.index.tz_convert("Europe/Amsterdam")
     nl_holidays = holidays.country_holidays(
         "NL", years=range(local.year.min(), local.year.max() + 1)
     )
     holiday_dates = pd.DatetimeIndex(list(nl_holidays.keys()))
-    df["is_holiday"] = local.normalize().tz_localize(None).isin(holiday_dates)
-    return df
+    out["is_holiday"] = local.normalize().tz_localize(None).isin(holiday_dates)
+    return out
 
 
 def add_lagged_features(df: pd.DataFrame, lags: list[int]) -> pd.DataFrame:
