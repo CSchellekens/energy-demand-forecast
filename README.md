@@ -12,6 +12,13 @@ The project builds a pipeline turning raw public data into hourly forecasts base
 - [x] Gradient-boosted models and comparison.
 - [ ] Results and analysis
 
+## Results
+|Model | MAE(MW) | MAPE(%) |
+|---|---|---|
+|Seasonal naive, previous day | 680 | 5.0 |
+|Seasonal naive, previous week| 540 | 4.0 |
+|LightGBM (Calender, temperature, lags) | 327 | 2.4 |
+
 ## Data
 | Source | Variable | Resolution |
 |---|---|---|
